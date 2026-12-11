@@ -71,7 +71,7 @@
 - 代表圖中繼資料已清除：assets/avatar.webp 的 XMP 與 C2PA 資料區已移除，像素內容不變；AI 生成來源改由 README 文字註明，不嵌進圖片中繼資料。
 - 新增 [publish-whitelist.md](publish-whitelist.md)：白名單發布流程（私人來源與發布目錄物理分離、七類白名單、CHANGELOG 只記類別、發布前檢查表、發布後驗證、歷史清理一律刪庫重建）。
 - 版本號對齊 v0.2.2：rules.md、web-spec.md、expressions.md、capabilities.md、rebuild-test.md、status-evidence.md、test-character.md、config.example.yaml 的 rules_version 全部對齊。
-- 本版狀態：已設計（檔案都改好了），未測試、未驗收、未交付。停止條件還沒達到：現行文件已清乾淨，但公開 GitHub 歷史裡仍有舊內容，要等刪庫重建並重新發布後才算達到。
+- 本版狀態：已設計（檔案都改好了），未測試、未驗收、未交付。停止條件已於 2026-12-11 達成：舊庫已刪除重建，新庫歷史只有乾淨提交。
 
 ## v0.2.1 — 2026-12-11 — 已設計（待測試、待驗收）
 
