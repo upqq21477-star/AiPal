@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AiPal 展示網頁（通用版夥伴範例）</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: -apple-system, "PingFang TC", "Microsoft JhengHei", sans-serif; background: #f4f1ea; color: #2b2b2b; }
+  .banner { background: #7a5c2e; color: #fff; padding: 10px 16px; font-size: 14px; line-height: 1.5; }
+  .banner b { color: #ffe9b0; }
+  header { position: relative; z-index: 1; text-align: center; padding: 12px 16px 4px; color: #fff; text-shadow: 0 1px 6px rgba(0,0,0,.65); }
+  header h1 { margin: 4px 0; font-size: 22px; }
+  header p { margin: 0; color: #eee; font-size: 14px; }
+  /* 以展示圖為主：背景圖鋪滿全螢幕，內容只在下半部 */
+  .photo { position: fixed; inset: 0; z-index: 0; margin: 0; padding: 0; }
+  .photo img { width: 100vw; height: 100vh; height: 100dvh; object-fit: cover; object-position: center 20%; display: block; background: #ddd; }
+  .photo .fallback { display: none; width: 100vw; height: 100vh; height: 100dvh; background: #dfe7ee; color: #445; align-items: center; justify-content: center; text-align: center; padding: 24px; }
+  .sheet { position: relative; z-index: 1; margin-top: 46vh; min-height: 54vh; background: linear-gradient(to bottom, rgba(20,20,20,0) 0%, rgba(20,20,20,.55) 14%, rgba(20,20,20,.78) 100%); padding: 14px 0 40px; }
+  .statusline { max-width: 520px; margin: 0 auto 8px; padding: 0 12px; }
+  .pill { display: inline-block; background: rgba(255,255,255,.92); border-radius: 999px; padding: 5px 12px; font-size: 13px; }
+  .tabs { max-width: 520px; margin: 0 auto; padding: 0 12px; display: flex; gap: 6px; flex-wrap: wrap; }
+  .tabs button { flex: 1; min-width: 80px; border: 1px solid #cbb98a; background: #fff; border-radius: 999px; padding: 8px 4px; font-size: 14px; cursor: pointer; }
+  .tabs button.on { background: #2e4a6b; color: #fff; border-color: #2e4a6b; }
+  .panel { max-width: 520px; margin: 10px auto 40px; padding: 0 12px; }
+  .card { background: #fff; border-radius: 12px; padding: 14px; margin-bottom: 10px; box-shadow: 0 1px 4px rgba(0,0,0,.08); }
+  .card h2 { margin: 0 0 8px; font-size: 16px; }
+  .card p, .card li { font-size: 14px; line-height: 1.7; }
+  .hidden { display: none; }
+  /* 對話 */
+  .chatlog { max-height: 42vh; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; }
+  .msg { max-width: 85%; padding: 9px 12px; border-radius: 12px; font-size: 14px; line-height: 1.6; }
+  .msg.me { align-self: flex-end; background: #dcebf7; }
+  .msg.pal { align-self: flex-start; background: #f6eeda; }
+  .msg .who { display: block; font-size: 11px; color: #888; margin-bottom: 2px; }
+  .chatbox { display: flex; gap: 6px; margin-top: 10px; }
+  .chatbox input { flex: 1; padding: 9px; border: 1px solid #ccc; border-radius: 8px; font-size: 14px; }
+  .chatbox button, .btn { padding: 9px 14px; border: 0; border-radius: 8px; background: #2e4a6b; color: #fff; font-size: 14px; cursor: pointer; }
+  .btn.ghost { background: #eee; color: #333; }
+  .note { font-size: 12px; color: #888; line-height: 1.6; }
+  .scale { display: flex; justify-content: space-between; font-size: 14px; padding: 5px 0; border-bottom: 1px dashed #eee; }
+  .scale b { font-weight: 600; }
+  .del { border-left: 4px solid #2e4a6b; padding: 8px 10px; background: #f2f6fa; border-radius: 6px; margin-bottom: 8px; font-size: 14px; line-height: 1.6; }
+  .tag { display: inline-block; font-size: 12px; background: #e8e2d2; border-radius: 999px; padding: 2px 8px; margin-right: 4px; }
+  ol.steps li { margin-bottom: 8px; }
+</style>
+</head>
+<body>
+<div class="banner">展示網頁：<b>全部內容都是假資料範例</b>，不是真實人物、不是真實對話、不是真實記憶。照片只有一張：專案包自帶的 AI 生成通用代表圖（<b>assets/avatar.webp</b>）。</div>
+
+<header>
+  <h1>AiPal 夥伴（展示用）</h1>
+  <p>通用版 AI 秘書／夥伴：聊天、心情、長期記憶、交辦、設定教學</p>
+</header>
+
+<div class="photo">
+  <img src="../../assets/avatar.webp" alt="AiPal 代表圖（AI 生成通用圖）" onerror="this.style.display='none';document.getElementById('photofb').style.display='flex';">
+  <div class="fallback" id="photofb">代表圖尚未上傳到儲存庫<br>（assets/avatar.webp）<br>這裡只會放這一張圖，不會再加其他人物照片。</div>
+</div>
+
+<div class="sheet">
+<div class="statusline"><span class="pill">AiPal・平穩放鬆（範例狀態）</span></div>
+<div class="tabs">
+  <button data-tab="chat" class="on">聊天</button>
+  <button data-tab="mood">心情／狀態</button>
+  <button data-tab="memory">長期記憶</button>
+  <button data-tab="delegate">交辦給 Muse</button>
+  <button data-tab="setup">設定教學</button>
+</div>
+
+<div class="panel">
+
+  <!-- 聊天 -->
+  <div class="card" id="tab-chat">
+    <h2>聊天（範例對話）</h2>
+    <div class="chatlog" id="chatlog">
+      <div class="msg pal"><span class="who">AiPal（範例）</span>測試回覆 A</div>
+      <div class="msg me"><span class="who">使用者</span>測試訊息 A</div>
+      <div class="msg pal"><span class="who">AiPal（範例）</span>測試回覆 B</div>
+    </div>
+    <div class="chatbox">
+      <input id="chatinput" placeholder="跟範例夥伴說話…" aria-label="跟範例夥伴說話">
+      <button onclick="sendChat()">送出</button>
+    </div>
+    <p class="note">展示用：你打的字不會存下來，回覆是寫死的範例輪換，不是真的 AI。正式版的回覆由夥伴的人格與量尺決定。</p>
+  </div>
+
+  <!-- 心情／狀態 -->
+  <div class="card hidden" id="tab-mood">
+    <h2>心情／狀態（範例數值）</h2>
+    <div class="scale"><span>好感</span><b>50（範例）</b></div>
+    <div class="scale"><span>信任</span><b>50（範例）</b></div>
+    <div class="scale"><span>心情</span><b>50（範例）</b></div>
+    <div class="scale"><span>耐心</span><b>50（範例）</b></div>
+    <div class="scale"><span>煩躁</span><b>50（範例）</b></div>
+    <p class="note">數字是心情的內在依據，只影響口氣、內容與決策，不會顯示在正式版畫面上，回覆裡也不提數字。好感是多少就是多少的溫度，不得一味迎合。五項起始都是 50（中性佔位值）。回歸分三種速度：心情、耐心、煩躁回歸快，好感、信任回歸慢，長期人格不自動回歸。</p>
+    <h2>表情庫（範例）</h2>
+    <p><span class="tag">開心</span><span class="tag">大笑</span><span class="tag">微笑</span><span class="tag">平靜</span><span class="tag">說話</span><span class="tag">驚訝</span><span class="tag">傾聽</span><span class="tag">放鬆</span><span class="tag">難過</span><span class="tag">擔心</span><span class="tag">生氣</span><span class="tag">害羞</span><span class="tag">疲累</span><span class="tag">專注</span><span class="tag">思考</span><span class="tag">無奈</span></p>
+    <p><span class="tag">揮手打招呼</span><span class="tag">點頭</span><span class="tag">搖頭</span><span class="tag">思考（手托下巴）</span><span class="tag">喝水／喝咖啡</span><span class="tag">伸懶腰</span><span class="tag">比讚</span><span class="tag">攤手</span><span class="tag">托腮傾聽</span><span class="tag">拿筆記本</span></p>
+    <p class="note">表情判斷看心情（五個量尺）＋對話劇情。完整需求清單見 expressions.md。展示頁只有一張代表圖，所以表情不會真的換圖；正式版每種表情、動作各有一張照片，照片會跟著回覆換圖。照片可以自己補，也可以請 Muse 幫忙生成（用 AIF、AIS 工具建立的臉部數據當參考，維持不變形）。</p>
+  </div>
+
+  <!-- 長期記憶 -->
+  <div class="card hidden" id="tab-memory">
+    <h2>長期記憶（範例）</h2>
+    <ul>
+      <li>測試記憶 A</li>
+      <li>測試記憶 B</li>
+      <li>測試記憶 C</li>
+    </ul>
+    <p class="note">長期記憶存在夥伴空間自己的資料庫裡，與主聊天室的記憶分開，不共用。記重要事、約定、偏好；不記密碼、帳號、財務資料。記憶分六類（事實、偏好、事件、關係、任務、人格），每條有來源、時間、分類、有效狀態；使用者改了說法，舊的標失效、新的生效。</p>
+  </div>
+
+  <!-- 交辦 -->
+  <div class="card hidden" id="tab-delegate">
+    <h2>交辦給 Muse（範例流程）</h2>
+    <div class="chatbox">
+      <input id="delinput" placeholder="輸入測試交辦內容…" aria-label="交辦內容">
+      <button onclick="sendDelegate()">交辦</button>
+    </div>
+    <div id="dellist" style="margin-top:10px;">
+      <div class="del"><b>測試任務 A</b><br>狀態：<b>完成</b>（範例）— 已在主聊天室回報</div>
+      <div class="del"><b>測試任務 B</b><br>狀態：<b>等你確認</b>（範例）</div>
+    </div>
+    <p class="note">展示用：按交辦不會真的派工。正式版裡，夥伴只傳話、不自己動手，指令原封不動傳給主聊天室的 Muse，Muse 做完在主聊天室回報；要花錢、按讚、留言等對外事項，須先在主聊天室經你同意。交辦只回傳狀態（已傳出／處理中／完成／等你確認／失敗／已取消），不回完整結果。</p>
+  </div>
+
+  <!-- 設定教學 -->
+  <div class="card hidden" id="tab-setup">
+    <h2>設定教學（三步）</h2>
+    <ol class="steps">
+      <li><b>補人物基礎設定</b>：姓名、性別／形象、語言風格、招牌句、擅長的事、不做的事是必填；星座、命盤（出生年月日時）、MBTI 詳細參數是選填。沒補齊之前不要憑空編。</li>
+      <li><b>選存放方式</b>：GitHub 模式（資料在你自己的儲存庫，可交接給別的 AI）或 Muse 資料夾模式（不用 GitHub，直接用）。</li>
+      <li><b>建立夥伴頁面</b>：照 web-spec.md 重建頁面，再試一次聊天與第一次交辦，確認沒問題才算完成。</li>
+    </ol>
+    <p class="note">完整教學見 general-package/SETUP.md。設定檔範本見 config.example.yaml（人物欄位全部留空待補）。</p>
+  </div>
+
+</div>
+</div>
+
+<script>
+  // 分頁切換
+  document.querySelectorAll('.tabs button').forEach(function (b) {
+    b.addEventListener('click', function () {
+      document.querySelectorAll('.tabs button').forEach(function (x) { x.classList.remove('on'); });
+      b.classList.add('on');
+      document.querySelectorAll('.panel .card').forEach(function (c) { c.classList.add('hidden'); });
+      document.getElementById('tab-' + b.dataset.tab).classList.remove('hidden');
+    });
+  });
+  // 展示用聊天：寫死的範例回覆輪換，不存檔、不連線
+  var replies = [
+    '測試回覆 A（展示用範例回覆）',
+    '測試回覆 B（展示用範例回覆）',
+    '測試回覆 C（展示用範例回覆）'
+  ];
+  var ri = 0;
+  function addMsg(who, text, cls) {
+    var d = document.createElement('div');
+    d.className = 'msg ' + cls;
+    d.innerHTML = '<span class="who">' + who + '</span>' + text.replace(/</g, '&lt;');
+    var log = document.getElementById('chatlog');
+    log.appendChild(d);
+    log.scrollTop = log.scrollHeight;
+  }
+  function sendChat() {
+    var inp = document.getElementById('chatinput');
+    var v = inp.value.trim();
+    if (!v) return;
+    addMsg('使用者', v, 'me');
+    inp.value = '';
+    var r = replies[ri % replies.length]; ri++;
+    setTimeout(function () { addMsg('AiPal（範例）', r, 'pal'); }, 400);
+  }
+  document.getElementById('chatinput').addEventListener('keydown', function (e) { if (e.key === 'Enter') sendChat(); });
+  // 展示用交辦：只在畫面上新增一筆「已傳出」紀錄，不會真的派工
+  function sendDelegate() {
+    var inp = document.getElementById('delinput');
+    var v = inp.value.trim();
+    if (!v) return;
+    var d = document.createElement('div');
+    d.className = 'del';
+    d.innerHTML = '<b>你的交辦（展示用，不會真的送出）</b>：' + v.replace(/</g, '&lt;') + '<br>狀態：<b>已傳出（範例）</b> — 正式版會傳給主聊天室的 Muse，做完在主聊天室回報。';
+    document.getElementById('dellist').prepend(d);
+    inp.value = '';
+  }
+  document.getElementById('delinput').addEventListener('keydown', function (e) { if (e.key === 'Enter') sendDelegate(); });
+</script>
+</body>
+</html>
