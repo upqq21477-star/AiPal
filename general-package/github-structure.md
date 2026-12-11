@@ -1,5 +1,7 @@
 # 儲存庫結構（github-structure.md）
 
+> 版本：v0.3.2（依 rules.md v0.3.2）
+
 > 原則：專案包放 `general-package/`，代表圖放 `assets/`，不要全部混在一起。
 
 ## 儲存庫結構
@@ -27,7 +29,7 @@
     ├── layers.md             # 三層拆分：A 安全政策／B 通用引擎／C 角色包
     ├── personality-schema.md # 人格資料契約：L0–L4 Schema 與人格模組（只做結構，不填內容）
     ├── operations.md         # 運行可靠性：交辦狀態機、量尺雙分量、更新回滾、推演檢查清單
-    └── evolution.md          # 人格演化機制：什麼能變、壓力疲勞、決策風險、漂移量化
+    ├── evolution.md          # 人格演化機制：什麼能變、壓力疲勞、決策風險、漂移量化
     └── sample/                 # 展示網頁樣品（index.html＋README.md）
 ```
 
